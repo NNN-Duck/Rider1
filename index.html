@@ -77,7 +77,7 @@
         .glow-lineman { border-color: rgba(0, 195, 0, 0.65) !important; box-shadow: 0 0 18px rgba(0, 195, 0, 0.25); }
         .glow-shopee { border-color: rgba(238, 77, 45, 0.65) !important; box-shadow: 0 0 18px rgba(238, 77, 45, 0.25); }
         .glow-maxim { border-color: rgba(251, 191, 36, 0.65) !important; box-shadow: 0 0 18px rgba(251, 191, 36, 0.25); }
-        .glow-robinhood { border-color: rgba(192, 38, 211, 0.65) !important; box-shadow: 0 0 18px rgba(192, 38, 211, 0.25); }
+        .glow-bolt { border-color: rgba(192, 38, 211, 0.65) !important; box-shadow: 0 0 18px rgba(192, 38, 211, 0.25); }
         .glow-other { border-color: rgba(56, 189, 248, 0.65) !important; box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); }
 
         /* App Tile Active States */
@@ -355,9 +355,9 @@
                             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                             <span>MAXIM</span>
                         </button>
-                        <button type="button" onclick="selectAppTile('Robinhood')" data-app="Robinhood" class="app-tile py-2 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-xs flex items-center justify-center space-x-1.5 transition">
+                        <button type="button" onclick="selectAppTile('Bolt')" data-app="Bolt" class="app-tile py-2 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-xs flex items-center justify-center space-x-1.5 transition">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#c026d3]"></span>
-                            <span>Robinhood</span>
+                            <span>Bolt</span>
                         </button>
                         <button type="button" onclick="selectAppTile('Other')" data-app="Other" class="app-tile py-2 px-2 rounded-xl border border-slate-800 bg-slate-950 text-slate-400 text-xs flex items-center justify-center space-x-1.5 transition">
                             <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
@@ -718,7 +718,7 @@
                                 <option value="LINE MAN">🟢 LINE MAN</option>
                                 <option value="ShopeeFood">🟠 ShopeeFood</option>
                                 <option value="MAXIM">🟡 MAXIM</option>
-                                <option value="Robinhood">🟣 Robinhood</option>
+                                <option value="Bolt">🟤 Bolt</option>
                                 <option value="Other">⚪ อื่นๆ / วิน</option>
                             </select>
                         </div>
@@ -883,7 +883,7 @@
                 'LINE MAN': 'border-[#00c300] bg-[#00c300]/25 text-white app-tile-active',
                 'ShopeeFood': 'border-[#ee4d2d] bg-[#ee4d2d]/25 text-white app-tile-active',
                 'MAXIM': 'border-amber-400 bg-amber-400/25 text-white app-tile-active',
-                'Robinhood': 'border-[#c026d3] bg-[#c026d3]/25 text-white app-tile-active',
+                'Bolt': 'border-[#33CA84] bg-[#c026d3]/25 text-white app-tile-active',
                 'Other': 'border-sky-400 bg-sky-400/25 text-white app-tile-active'
             };
 
@@ -895,12 +895,12 @@
             });
 
             const formCard = document.getElementById('tripForm');
-            formCard.classList.remove('glow-grab', 'glow-lineman', 'glow-shopee', 'glow-maxim', 'glow-robinhood', 'glow-other');
+            formCard.classList.remove('glow-grab', 'glow-lineman', 'glow-shopee', 'glow-maxim', 'glow-bolt', 'glow-other');
             if (appName === 'Grab') formCard.classList.add('glow-grab');
             else if (appName === 'LINE MAN') formCard.classList.add('glow-lineman');
             else if (appName === 'ShopeeFood') formCard.classList.add('glow-shopee');
             else if (appName === 'MAXIM') formCard.classList.add('glow-maxim');
-            else if (appName === 'Robinhood') formCard.classList.add('glow-robinhood');
+            else if (appName === 'Bolt') formCard.classList.add('glow-bolt');
             else formCard.classList.add('glow-other');
         }
 
@@ -1269,7 +1269,7 @@
                         'LINE MAN': 'bg-[#00c300] text-slate-950 font-bold',
                         'ShopeeFood': 'bg-[#ee4d2d] text-white',
                         'MAXIM': 'bg-amber-400 text-slate-950 font-bold',
-                        'Robinhood': 'bg-[#9d223c] text-white'
+                        'Bolt': 'bg-[#33ca84] text-white'
                     };
                     const appColor = badgeColors[item.app] || 'bg-sky-600 text-white';
                     const payLabel = item.paymentType === 'cash' ? '💵 สด' : (item.paymentType === 'transfer' ? '📱 โอน' : '💼 แอป');
