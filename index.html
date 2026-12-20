@@ -233,6 +233,16 @@
             70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
             100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
         }
+        /* Keep inactive controls hidden even if the CSS CDN is unavailable. */
+        .hidden { display: none; }
+        body.sunlight-mode input[name="tripBatchCount"]:checked + div {
+            background-color: #facc15 !important;
+            border-color: #b45309 !important;
+        }
+        #toast { z-index: 70; width: max-content; }
+        #toastMsg { white-space: normal; overflow-wrap: anywhere; }
+        #toast.opacity-0 { opacity: 0; pointer-events: none; }
+        #storageWarning { padding: 0.75rem; border: 1px solid #f59e0b; border-radius: 0.75rem; font-size: 0.875rem; }
     </style>
 </head>
 <body class="min-h-screen pb-28 select-none">
@@ -260,7 +270,7 @@
                     <i id="sunlightIcon" class="fa-solid fa-sun"></i>
                     <span id="sunlightLabel">สู้แดด</span>
                 </button>
-                <button type="button" onclick="exportCSV()" title="ส่งออก CSV" class="px-2.5 py-1.5 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 active:scale-95 rounded-xl transition flex items-center space-x-1 text-xs text-emerald-400 font-medium">
+                <button type="button" onclick="exportCSV()" title="ส่งออก CSV ทุกวัน" class="px-2.5 py-1.5 bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 active:scale-95 rounded-xl transition flex items-center space-x-1 text-xs text-emerald-400 font-medium">
                     <i class="fa-solid fa-file-csv"></i>
                     <span>CSV</span>
                 </button>
@@ -270,6 +280,10 @@
 
     <!-- Main Container -->
     <main class="max-w-md mx-auto px-3.5 pt-3 space-y-3">
+        <div id="storageWarning" class="hidden" role="alert">
+            มีข้อมูลในเครื่องที่อ่านไม่ได้ ยอดที่เห็นอาจไม่ครบ กรุณาเก็บสำเนาข้อมูลดิบไว้ก่อนกู้คืนด้วยไฟล์สำรองที่ถูกต้อง
+            <button type="button" onclick="downloadRawData()" class="underline font-bold">ดาวน์โหลดข้อมูลดิบ</button>
+        </div>
 
         <!-- COMPACT HERO DASHBOARD & GOAL TRACKER -->
         <div class="glass-card rounded-2xl p-3 shadow-xl space-y-2.5">
@@ -317,7 +331,7 @@
                         <span id="statNetProfit" class="text-3xl font-black tracking-tight text-yellow-300 drop-shadow-[0_0_14px_rgba(250,204,21,0.35)] block mt-0.5">฿0.00</span>
                     </div>
                     <div class="text-right bg-black/60 px-2.5 py-1.5 rounded-xl border border-orange-400/35 shrink-0">
-                        <span id="statHourlyRate" class="text-xs font-extrabold text-yellow-300 block">⚡ ฿0 / ชม.</span>
+                        <span id="statHourlyRate" title="รายรับต่อชั่วโมงโดยประมาณ คิดจากงานแรกถึงงานสุดท้ายของแต่ละวัน อย่างน้อยวันละ 1 ชั่วโมง" class="text-xs font-extrabold text-yellow-300 block">⚡ ฿0 / ชม.</span>
                         <span id="statAvgPerTrip" class="text-[11px] font-semibold text-orange-100 block">฿0 / รอบ</span>
                         <span id="statAvgPerKm" class="text-[10px] text-yellow-200/80 block">฿0.0 / กม.</span>
                     </div>
@@ -709,6 +723,7 @@
 
         <!-- ==================== TAB 3: STATS & BACKUP ==================== -->
         <div id="tab-stats" class="space-y-3.5 hidden">
+            <p id="chartWarning" class="hidden text-xs text-amber-400" role="status">โหลดกราฟไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต คุณยังสำรองข้อมูลได้ด้านล่าง</p>
             <div class="glass-card rounded-2xl p-4 shadow-xl">
                 <div class="flex justify-between items-center mb-3">
                     <h4 class="font-bold text-zinc-200 text-xs flex items-center gap-2">
@@ -743,7 +758,7 @@
             <div class="glass-card rounded-2xl p-4 shadow-xl space-y-3 border border-amber-500/25">
                 <div class="flex items-center justify-between border-b border-zinc-800 pb-2">
                     <h4 class="font-bold text-amber-300 text-xs flex items-center gap-2">
-                        <i class="fa-solid fa-mobile-screen-button text-amber-400"></i> ย้ายเครื่อง &amp; สำรองข้อมูล (ไม่หาย 100%)
+                        <i class="fa-solid fa-mobile-screen-button text-amber-400"></i> ย้ายเครื่อง &amp; สำรองข้อมูล
                     </h4>
                     <span id="backupSummaryBadge" class="text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">0 รายการ</span>
                 </div>
@@ -766,7 +781,7 @@
 
                 <!-- Method 2: Copy / Paste Transfer Code (Works even if browser blocks downloads) -->
                 <div class="space-y-1.5 pt-2 border-t border-zinc-800/80">
-                    <span class="text-[10px] text-zinc-400 block">วิธีที่ 2: คัดลอกรหัสส่งผ่านแชท/โน้ต (ใช้ได้ทุกมือถือ)</span>
+                    <span class="text-[10px] text-zinc-400 block">วิธีที่ 2: คัดลอกรหัสส่งผ่านแชท/โน้ต</span>
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" onclick="copyTransferCode()" class="p-2.5 bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-zinc-200 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 border border-zinc-700 transition">
                             <i class="fa-solid fa-copy text-amber-400"></i>
@@ -783,11 +798,11 @@
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
                     <button type="button" onclick="exportCSV()" class="p-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 rounded-xl text-xs font-medium flex items-center justify-center space-x-1.5 border border-zinc-700">
                         <i class="fa-solid fa-download text-emerald-400"></i>
-                        <span>ดาวน์โหลด CSV</span>
+                        <span>CSV ทุกวัน</span>
                     </button>
                     <button type="button" onclick="exportGoogleSheets()" class="p-2.5 bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 rounded-xl text-xs font-medium flex items-center justify-center space-x-1.5 border border-emerald-500/30">
                         <i class="fa-solid fa-file-excel text-emerald-400"></i>
-                        <span>ส่งออก Sheets</span>
+                        <span>โหลด CSV + เปิด Sheets</span>
                     </button>
                 </div>
 
@@ -826,7 +841,7 @@
     </nav>
 
     <!-- Toast Notification (with optional Undo action) -->
-    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-zinc-800 border border-zinc-600 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl opacity-0 transition-opacity duration-300 pointer-events-none z-50 flex items-center space-x-2 max-w-[92vw]">
+    <div id="toast" role="status" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-zinc-800 border border-zinc-600 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl opacity-0 transition-opacity duration-300 pointer-events-none z-50 flex items-center space-x-2 max-w-[92vw]">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
         <span id="toastMsg" class="truncate">บันทึกข้อมูลเรียบร้อย</span>
         <button type="button" id="toastUndoBtn" onclick="undoLastDelete()" class="hidden ml-1 px-2.5 py-0.5 bg-amber-400 text-zinc-950 font-bold rounded-full text-[11px] hover:bg-amber-300 active:scale-95 transition shrink-0">เลิกทำ</button>
@@ -838,7 +853,7 @@
             <h3 class="font-bold text-zinc-100 text-sm flex items-center gap-2">
                 <i class="fa-solid fa-bullseye text-amber-400"></i> ตั้งเป้าหมายกำไรสุทธิต่อวัน
             </h3>
-            <input type="number" min="1" id="dailyGoalInput" placeholder="1000" class="w-full bg-zinc-950 border border-zinc-700 text-amber-300 text-xl font-bold text-center rounded-xl p-2.5 font-mono">
+            <input type="number" min="0.01" step="0.01" id="dailyGoalInput" placeholder="1000" class="w-full bg-zinc-950 border border-zinc-700 text-amber-300 text-xl font-bold text-center rounded-xl p-2.5 font-mono">
             <div class="grid grid-cols-3 gap-1.5 text-xs">
                 <button type="button" onclick="setGoalInputPreset(600)" class="py-1.5 bg-zinc-800 rounded-lg text-zinc-300">฿600</button>
                 <button type="button" onclick="setGoalInputPreset(1000)" class="py-1.5 bg-zinc-800 rounded-lg text-zinc-300">฿1,000</button>
@@ -876,7 +891,7 @@
             </div>
             <div>
                 <h3 class="font-bold text-zinc-100 text-sm">โหลดข้อมูลตัวอย่าง?</h3>
-                <p class="text-xs text-zinc-400 mt-1">ข้อมูลงานและรายจ่ายที่มีอยู่ตอนนี้จะถูกแทนที่ด้วยข้อมูลตัวอย่าง</p>
+                <p class="text-xs text-zinc-400 mt-1">ข้อมูลตัวอย่างจะแทนที่งาน รายจ่าย ประวัติเลขไมล์ กะที่เปิดอยู่ และระยะน้ำมันเครื่องสะสม</p>
             </div>
             <div class="flex space-x-2">
                 <button type="button" onclick="closeDemoModal()" class="flex-1 py-2.5 bg-zinc-800 text-zinc-300 text-xs font-medium rounded-xl border border-zinc-700">ยกเลิก</button>
@@ -924,7 +939,7 @@
 
     <!-- Import Preview Modal (Safe Merge vs Full Replace) -->
     <div id="importPreviewModal" onclick="if(event.target===this) closeImportPreviewModal()" class="fixed inset-0 bg-zinc-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-zinc-900 border border-amber-500/40 rounded-2xl p-5 max-w-xs w-full shadow-2xl space-y-4 text-center">
+        <div class="bg-zinc-900 border border-amber-500/40 rounded-2xl p-5 max-h-[90vh] overflow-y-auto max-w-xs w-full shadow-2xl space-y-4 text-center">
             <div class="w-12 h-12 bg-amber-500/15 border border-amber-400/40 rounded-full flex items-center justify-center mx-auto text-amber-400">
                 <i class="fa-solid fa-cloud-arrow-down text-xl"></i>
             </div>
@@ -932,11 +947,13 @@
                 <h3 class="font-bold text-zinc-100 text-sm">พบข้อมูลสำรองพร้อมนำเข้า</h3>
                 <p id="importPreviewSummary" class="text-xs text-amber-300 font-semibold mt-1.5">0 งานวิ่ง • 0 รายจ่าย • 0 กะวิ่ง</p>
                 <p id="importPreviewDate" class="text-[10px] text-zinc-400 mt-1 font-mono"></p>
+                <p class="text-xs text-zinc-300 mt-2">เมื่อรวมข้อมูล ถ้ารหัสรายการซ้ำจะเก็บรายการในเครื่อง กะที่ปิดแล้วจะไม่เปิดซ้ำ</p>
+                <p id="mergeOilPreview" class="text-xs text-zinc-300 mt-1"></p>
             </div>
             <div class="space-y-2 text-left">
                 <button type="button" onclick="executeImportData('merge')" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow flex items-center justify-between">
-                    <span><i class="fa-solid fa-code-merge mr-1.5"></i>รวมกับข้อมูลเดิม (แนะนำ)</span>
-                    <span class="text-[10px] bg-black/25 px-1.5 py-0.5 rounded">ไม่หาย</span>
+                    <span><i class="fa-solid fa-code-merge mr-1.5"></i>รวมกับข้อมูลเดิม</span>
+                    <span class="text-[10px] bg-black/25 px-1.5 py-0.5 rounded">เก็บรายการเดิม</span>
                 </button>
                 <button type="button" onclick="executeImportData('replace')" class="w-full py-2.5 px-3 bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-extrabold rounded-xl shadow flex items-center justify-between">
                     <span><i class="fa-solid fa-rotate mr-1.5"></i>แทนที่ทั้งหมด (เหมือนเครื่องเก่า)</span>
@@ -1051,35 +1068,112 @@
 
     <!-- JavaScript Application Logic -->
     <script>
-        // Safe LocalStorage Helpers (Prevents crash on corrupted JSON or restricted storage)
-        function loadStorage(key, fallback) {
+        // Preserve the existing v5 storage keys. Only publish state after all writes succeed.
+        const unreadableKeys = new Set();
+        const loadedValues = new Map();
+        const keys = {
+            trips: 'rider_trips', expenses: 'rider_expenses', shiftLogs: 'rider_shift_logs',
+            activeShift: 'rider_active_shift', accumulatedKm: 'rider_oil_km',
+            dailyGoal: 'rider_daily_goal', lastUsedApp: 'rider_last_app',
+            lastUsedPay: 'rider_last_pay', isSunlightMode: 'rider_sunlight'
+        };
+
+        function readStored(name, fallback, parse) {
             try {
-                const raw = localStorage.getItem(key);
-                if (raw === null) return fallback;
-                return JSON.parse(raw);
-            } catch (e) {
+                const value = localStorage.getItem(keys[name]);
+                loadedValues.set(name, value);
+                return value === null ? fallback : parse(value);
+            } catch {
+                unreadableKeys.add(name);
                 return fallback;
             }
         }
-        function saveStorage(key, value) {
+
+        function updateStorageWarning() {
+            document.getElementById('storageWarning').classList.toggle('hidden', !unreadableKeys.size);
+        }
+
+        function downloadRawData() {
             try {
-                localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
-            } catch (e) {
-                // Storage unavailable or full
+                const raw = {};
+                for (const key of Object.values(keys)) raw[key] = localStorage.getItem(key);
+                const url = URL.createObjectURL(new Blob([JSON.stringify(raw, null, 2)], { type: 'application/json' }));
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'KAAB_raw_storage.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+            } catch {
+                showToast('อ่านข้อมูลไม่ได้ กรุณาตรวจสิทธิ์จัดเก็บข้อมูลของเบราว์เซอร์', 'fa-circle-exclamation text-rose-400');
             }
         }
-        function removeStorage(key) {
-            try {
-                localStorage.removeItem(key);
-            } catch (e) {}
-        }
-        function loadRawString(key, fallback) {
-            try {
-                const v = localStorage.getItem(key);
-                return v !== null ? v : fallback;
-            } catch (e) {
-                return fallback;
+
+        function commitData(changes, replace = false) {
+            const names = Object.keys(changes);
+            if (!replace && names.some(name => unreadableKeys.has(name))) {
+                showToast('อ่านข้อมูลเดิมไม่ได้ จึงยังไม่เขียนทับ กรุณาตรวจสอบข้อมูลสำรอง', 'fa-circle-exclamation text-rose-400');
+                return false;
             }
+            try {
+                if ('trips' in changes) changes.trips = normalizeRows(changes.trips, 'trip');
+                if ('expenses' in changes) changes.expenses = normalizeRows(changes.expenses, 'expense');
+                if ('shiftLogs' in changes) changes.shiftLogs = normalizeLogs(changes.shiftLogs);
+                if ('activeShift' in changes) changes.activeShift = normalizeActiveShift(changes.activeShift);
+                if ('dailyGoal' in changes) changes.dailyGoal = checkedNumber(changes.dailyGoal, 0.01);
+                if ('accumulatedKm' in changes) changes.accumulatedKm = checkedNumber(changes.accumulatedKm);
+            } catch {
+                showToast('บันทึกไม่ได้ กรุณาตรวจสอบวัน เวลา จำนวนเงิน และเลขไมล์', 'fa-circle-exclamation text-rose-400');
+                return false;
+            }
+            const previous = [];
+            const pending = new Map();
+            function write(key, value) {
+                if (value === null) localStorage.removeItem(key);
+                else localStorage.setItem(key, value);
+            }
+            try {
+                for (const name of names) {
+                    const key = keys[name], value = changes[name];
+                    const raw = value === null || typeof value === 'string' ? value : JSON.stringify(value);
+                    const old = localStorage.getItem(key);
+                    if (loadedValues.has(name) && loadedValues.get(name) !== old && old !== raw) {
+                        showToast('ข้อมูลในเครื่องถูกแก้ไขจากอีกหน้า กรุณาโหลดใหม่ก่อนบันทึก', 'fa-circle-exclamation text-amber-400');
+                        return false;
+                    }
+                    pending.set(name, raw);
+                }
+                for (const [name, raw] of pending) {
+                    const key = keys[name], old = localStorage.getItem(key);
+                    if (old === raw) continue;
+                    write(key, raw);
+                    previous.push([key, old]);
+                }
+            } catch {
+                let restored = true;
+                for (const [key, value] of previous.reverse()) {
+                    try { write(key, value); } catch { restored = false; }
+                }
+                showToast(restored ? 'บันทึกไม่ได้ กรุณาตรวจพื้นที่ว่างและสิทธิ์ของเบราว์เซอร์'
+                    : 'บันทึกไม่ครบและย้อนกลับไม่ได้ กรุณาตรวจข้อมูลก่อนทำรายการต่อ', 'fa-circle-exclamation text-rose-400');
+                return false;
+            }
+            for (const [name, raw] of pending) loadedValues.set(name, raw);
+            if ('trips' in changes) trips = changes.trips;
+            if ('expenses' in changes) expenses = changes.expenses;
+            if ('shiftLogs' in changes) shiftLogs = changes.shiftLogs;
+            if ('activeShift' in changes) activeShift = changes.activeShift;
+            if ('accumulatedKm' in changes) accumulatedKm = changes.accumulatedKm;
+            if ('dailyGoal' in changes) dailyGoal = changes.dailyGoal;
+            if ('lastUsedApp' in changes) lastUsedApp = changes.lastUsedApp;
+            if ('lastUsedPay' in changes) lastUsedPay = changes.lastUsedPay;
+            if ('isSunlightMode' in changes) isSunlightMode = changes.isSunlightMode;
+            if (replace) {
+                names.forEach(name => unreadableKeys.delete(name));
+                updateStorageWarning();
+            }
+            return true;
         }
 
         function escapeHtml(str) {
@@ -1096,18 +1190,21 @@
         }
 
         // State Management & Smart Memory
-        let trips = loadStorage('rider_trips', []);
-        let expenses = loadStorage('rider_expenses', []);
-        let shiftLogs = loadStorage('rider_shift_logs', {});
-        let activeShift = loadStorage('rider_active_shift', null);
+        let trips = readStored('trips', [], raw => normalizeRows(JSON.parse(raw), 'trip'));
+        let expenses = readStored('expenses', [], raw => normalizeRows(JSON.parse(raw), 'expense'));
+        let shiftLogs = readStored('shiftLogs', {}, raw => normalizeLogs(JSON.parse(raw)));
+        let activeShift = readStored('activeShift', null, raw => normalizeActiveShift(JSON.parse(raw)));
+        if (isClosed(activeShift, shiftLogs)) activeShift = null;
         let shiftTimerInterval = null;
         let activeRecognition = null;
         let pendingImportData = null;
-        let accumulatedKm = parseFloat(loadRawString('rider_oil_km', '0')) || 0;
-        let dailyGoal = parseFloat(loadRawString('rider_daily_goal', '1000')) || 1000;
-        let lastUsedApp = loadRawString('rider_last_app', 'Grab');
-        let lastUsedPay = loadRawString('rider_last_pay', 'wallet');
-        let isSunlightMode = loadRawString('rider_sunlight', 'false') === 'true';
+        let accumulatedKm = readStored('accumulatedKm', 0, raw => checkedNumber(raw));
+        let dailyGoal = readStored('dailyGoal', 1000, raw => checkedNumber(raw, 0.01));
+        let lastUsedApp = readStored('lastUsedApp', 'Grab', raw => tileValue('app', raw, 'Grab'));
+        let lastUsedPay = readStored('lastUsedPay', 'wallet', raw => tileValue('pay', raw, 'wallet'));
+        let isSunlightMode = readStored('isSunlightMode', false, raw => raw === 'true');
+        let quickRange = 'today';
+        let rangeDay = '';
         let currentHistoryFilter = 'all';
         let currentTab = 'add';
         let toastTimer = null;
@@ -1117,6 +1214,11 @@
         let appChartInstance = null;
         let expenseChartInstance = null;
         let hourlyChartInstance = null;
+
+        function newRecordId(prefix) {
+            const unique = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+            return prefix + '_' + unique;
+        }
 
         function formatDateLocal(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1133,8 +1235,8 @@
 
         function getDaysCountInRange(startDate, endDate) {
             if (!startDate || !endDate) return 1;
-            const s = new Date(startDate + 'T00:00:00');
-            const e = new Date(endDate + 'T00:00:00');
+            const s = new Date(startDate + 'T00:00:00Z');
+            const e = new Date(endDate + 'T00:00:00Z');
             if (isNaN(s) || isNaN(e) || e < s) return 1;
             return Math.floor((e - s) / 86400000) + 1;
         }
@@ -1168,12 +1270,21 @@
                 document.body.classList.add('sunlight-mode');
                 updateSunlightButtonUI();
             }
-            resetFormDatesToRealtime();
-            if (trips.length === 0 && expenses.length === 0) {
-                generateDemoData();
+            updateStorageWarning();
+            for (const id of ['tripDate', 'tripTime', 'expDate', 'expTime']) {
+                const input = document.getElementById(id);
+                const markEdited = () => { input.dataset.edited = 'true'; };
+                input.addEventListener('input', markEdited);
+                input.addEventListener('change', markEdited);
             }
-            selectAppTile(lastUsedApp);
-            selectPaymentTile(lastUsedPay);
+            refreshFormClock();
+            setInterval(refreshFormClock, 15000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) refreshFormClock();
+            });
+            window.addEventListener('pageshow', refreshFormClock);
+            selectAppTile(lastUsedApp, false);
+            selectPaymentTile(lastUsedPay, false);
             setQuickDate('today');
             if (location.protocol === 'https:' || location.hostname === 'localhost') {
                 const ghIcon = new Image();
@@ -1201,9 +1312,8 @@
         }
 
         function toggleSunlightMode() {
-            isSunlightMode = !isSunlightMode;
+            if (!commitData({ isSunlightMode: !isSunlightMode })) return;
             document.body.classList.toggle('sunlight-mode', isSunlightMode);
-            saveStorage('rider_sunlight', String(isSunlightMode));
             updateSunlightButtonUI();
             if (currentTab === 'stats') renderDashboard();
             showToast(isSunlightMode ? '☀️ เปิดโหมดสู้แดด (พื้นขาวตัวดำคมชัด)' : '🌙 กลับสู่โหมดกลางคืน', 'fa-sun text-amber-400');
@@ -1232,30 +1342,43 @@
             document.getElementById('dailyGoalInput').value = val;
         }
         function saveDailyGoal() {
-            const val = parseFloat(document.getElementById('dailyGoalInput').value);
-            if (val > 0) {
-                dailyGoal = val;
-                saveStorage('rider_daily_goal', dailyGoal.toString());
+            const input = document.getElementById('dailyGoalInput');
+            const val = input.valueAsNumber;
+            if (!Number.isFinite(val) || !input.checkValidity()) {
+                showToast('กรุณากรอกเป้าหมายมากกว่า 0 บาท ทศนิยมไม่เกินสองตำแหน่ง', 'fa-triangle-exclamation text-amber-400');
+                return;
+            }
+            if (commitData({ dailyGoal: val })) {
                 renderDashboard();
                 showToast(`ตั้งเป้าหมายรายวัน ฿${dailyGoal.toLocaleString()} แล้ว!`, 'fa-bullseye text-amber-400');
+                closeGoalModal();
             }
-            closeGoalModal();
         }
 
-        function resetFormDatesToRealtime() {
-            const d = getRealtimeDateString();
-            const t = getRealtimeTimeString();
-            document.getElementById('tripDate').value = d;
-            document.getElementById('tripTime').value = t;
-            document.getElementById('expDate').value = d;
-            document.getElementById('expTime').value = t;
+        function refreshFormClock(resetForm) {
+            const now = new Date();
+            const today = formatDateLocal(now);
+            const time = now.toTimeString().slice(0, 5);
+            for (const prefix of ['trip', 'exp']) {
+                for (const [suffix, value] of [['Date', today], ['Time', time]]) {
+                    const input = document.getElementById(prefix + suffix);
+                    if (prefix === resetForm) delete input.dataset.edited;
+                    if (!input.dataset.edited && (input !== document.activeElement || prefix === resetForm)) {
+                        input.value = value;
+                    }
+                }
+            }
+            if (rangeDay && rangeDay !== today) {
+                rangeDay = today;
+                if (quickRange) setQuickDate(quickRange);
+                else renderDashboard();
+            }
         }
 
         // 1-Tap App Selection & Neon Glow
-        function selectAppTile(appName) {
+        function selectAppTile(appName, remember = true) {
+            if (remember && !commitData({ lastUsedApp: appName })) return;
             document.getElementById('tripApp').value = appName;
-            lastUsedApp = appName;
-            saveStorage('rider_last_app', appName);
 
             const colorMap = {
                 'Grab': 'border-[#00b14f] bg-[#00b14f]/25 text-white app-tile-active',
@@ -1284,10 +1407,9 @@
         }
 
         // 1-Tap Payment Type Selector
-        function selectPaymentTile(payType) {
+        function selectPaymentTile(payType, remember = true) {
+            if (remember && !commitData({ lastUsedPay: payType })) return;
             document.getElementById('tripPaymentType').value = payType;
-            lastUsedPay = payType;
-            saveStorage('rider_last_pay', payType);
 
             const activeStyles = {
                 'wallet': 'border-purple-400 bg-purple-600 text-white font-bold',
@@ -1335,8 +1457,9 @@
 
         // 1-Tap Instant Fuel Log
         function instantFuelLog(amount) {
+            refreshFormClock();
             const newExpense = {
-                id: 'E_' + Date.now(),
+                id: newRecordId('E'),
                 date: getRealtimeDateString(),
                 time: getRealtimeTimeString(),
                 category: 'น้ำมัน',
@@ -1344,8 +1467,7 @@
                 note: 'เติมน้ำมันด่วน (1-Tap)',
                 createdAt: new Date().toISOString()
             };
-            expenses.unshift(newExpense);
-            saveStorage('rider_expenses', expenses);
+            if (!commitData({ expenses: [newExpense, ...expenses] })) return;
             showToast(`⛽ บันทึกค่าน้ำมัน ฿${amount} เรียบร้อย!`, 'fa-gas-pump text-rose-400');
             renderDashboard();
         }
@@ -1394,6 +1516,8 @@
 
         function setQuickDate(type) {
             const today = new Date();
+            quickRange = type;
+            rangeDay = formatDateLocal(today);
             let start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
             let end = new Date(start);
 
@@ -1428,6 +1552,9 @@
         function customDateChanged() {
             const sEl = document.getElementById('startDate');
             const eEl = document.getElementById('endDate');
+            quickRange = null;
+            if (!sEl.value) sEl.value = eEl.value || getRealtimeDateString();
+            if (!eEl.value) eEl.value = sEl.value;
             if (sEl.value && eEl.value && sEl.value > eEl.value) {
                 eEl.value = sEl.value;
             }
@@ -1439,55 +1566,45 @@
         }
 
         function resetOilKm() {
-            accumulatedKm = 0;
-            saveStorage('rider_oil_km', '0');
+            if (!commitData({ accumulatedKm: 0 })) return;
             showToast('รีเซ็ตระยะน้ำมันเครื่องแล้ว', 'fa-circle-check text-sky-400');
             renderDashboard();
         }
 
         function generateDemoData() {
             const today = getRealtimeDateString();
-            trips = [
+            const trips = [
                 { id: 'T_1', date: today, time: '11:45', app: 'Grab', batchCount: 1, fare: 65, tip: 20, total: 85, paymentType: 'cash', note: '🏢 ส่งคอนโด/ตึก', createdAt: new Date(Date.now() - 3600000).toISOString() },
                 { id: 'T_2', date: today, time: '10:30', app: 'LINE MAN', batchCount: 2, fare: 78, tip: 0, total: 78, paymentType: 'transfer', note: '🏠 หมู่บ้าน', createdAt: new Date(Date.now() - 7200000).toISOString() },
                 { id: 'T_3', date: today, time: '09:15', app: 'ShopeeFood', batchCount: 1, fare: 48, tip: 10, total: 58, paymentType: 'wallet', note: 'ชานมไข่มุก', createdAt: new Date(Date.now() - 10800000).toISOString() }
             ];
-            expenses = [
+            const expenses = [
                 { id: 'E_1', date: today, time: '08:45', category: 'น้ำมัน', amount: 100, note: 'แก๊สโซฮอล์ 95', createdAt: new Date(Date.now() - 12000000).toISOString() }
             ];
-            shiftLogs = {};
+            const shiftLogs = {};
             shiftLogs[today] = [
                 { id: 'S_DEMO_1', start: 12500, end: 12542, startTime: '08:30', endTime: '11:55', dist: 42 }
             ];
-            activeShift = null;
-            removeStorage('rider_active_shift');
-            accumulatedKm = 42;
-            saveStorage('rider_trips', trips);
-            saveStorage('rider_expenses', expenses);
-            saveStorage('rider_shift_logs', shiftLogs);
-            saveStorage('rider_oil_km', accumulatedKm.toString());
+            return commitData({ trips, expenses, shiftLogs, activeShift: null, accumulatedKm: 42 }, true);
         }
 
         function confirmLoadDemoData() {
-            if (trips.length === 0 && expenses.length === 0) {
-                executeLoadDemoData();
-                return;
-            }
             document.getElementById('demoModal').classList.remove('hidden');
         }
         function closeDemoModal() {
             document.getElementById('demoModal').classList.add('hidden');
         }
         function executeLoadDemoData() {
+            if (!generateDemoData()) return;
             closeDemoModal();
-            lastDeletedItem = null;
-            generateDemoData();
+            resetAfterReplacement();
             setQuickDate('today');
             showToast('โหลดข้อมูลตัวอย่างเรียบร้อย', 'fa-circle-check text-emerald-400');
         }
 
         function handleSaveTrip(e) {
             e.preventDefault();
+            refreshFormClock();
             const date = document.getElementById('tripDate').value;
             const time = document.getElementById('tripTime').value || getRealtimeTimeString();
             const app = document.getElementById('tripApp').value;
@@ -1498,20 +1615,19 @@
             const note = document.getElementById('tripNote').value.trim();
 
             if (fare <= 0 && tip <= 0) {
-                showToast('⚠️ กรุณากรอกค่ารอบมากกว่า 0 บาท', 'fa-triangle-exclamation text-amber-400');
+                showToast('⚠️ กรุณากรอกค่ารอบหรือทิปมากกว่า 0 บาท', 'fa-triangle-exclamation text-amber-400');
                 return;
             }
 
             const newTrip = {
-                id: 'T_' + Date.now(),
+                id: newRecordId('T'),
                 date, time, app, batchCount, fare, tip,
                 total: round2(fare + tip),
                 paymentType, note,
                 createdAt: new Date().toISOString()
             };
 
-            trips.unshift(newTrip);
-            saveStorage('rider_trips', trips);
+            if (!commitData({ trips: [newTrip, ...trips] })) return;
 
             document.getElementById('tripFare').value = '';
             document.getElementById('tripTip').value = '0';
@@ -1519,13 +1635,14 @@
             const defaultBatch = document.querySelector('input[name="tripBatchCount"][value="1"]');
             if (defaultBatch) defaultBatch.checked = true;
 
-            resetFormDatesToRealtime();
+            refreshFormClock('trip');
             showToast(`✅ บันทึก +฿${newTrip.total.toLocaleString()} (${app}) สำเร็จ!`, 'fa-circle-check text-emerald-400');
             renderDashboard();
         }
 
         function handleSaveExpense(e) {
             e.preventDefault();
+            refreshFormClock();
             const date = document.getElementById('expDate').value;
             const time = document.getElementById('expTime').value || getRealtimeTimeString();
             const category = document.getElementById('expCategory').value;
@@ -1538,45 +1655,134 @@
             }
 
             const newExpense = {
-                id: 'E_' + Date.now(),
+                id: newRecordId('E'),
                 date, time, category, amount, note,
                 createdAt: new Date().toISOString()
             };
 
-            expenses.unshift(newExpense);
-            saveStorage('rider_expenses', expenses);
+            if (!commitData({ expenses: [newExpense, ...expenses] })) return;
 
             document.getElementById('expAmount').value = '';
             document.getElementById('expNote').value = '';
-            resetFormDatesToRealtime();
+            refreshFormClock('exp');
 
             showToast(`บันทึกค่าใช้จ่าย -฿${amount.toLocaleString()} สำเร็จ!`, 'fa-circle-check text-rose-400');
             renderDashboard();
         }
 
-        // Normalize both legacy {start, end} object and new array of shift sessions
+        function requireValue(condition) {
+            if (!condition) throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
+        }
+
+        function checkedNumber(value, min = 0) {
+            requireValue(typeof value === 'number' || (typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value)));
+            const n = Number(value);
+            requireValue(n >= min && Number.isSafeInteger(Math.round(n * 100)));
+            return round2(n);
+        }
+
+        function checkedDate(value) {
+            requireValue(typeof value === 'string' && !value.startsWith('0000-') && /^\d{4}-\d{2}-\d{2}$/.test(value));
+            requireValue(new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value);
+            return value;
+        }
+
+        function checkedTime(value, fallback = '00:00') {
+            if (value == null || value === '' || value === fallback) return fallback;
+            requireValue(typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(value));
+            return value;
+        }
+
+        function checkedId(value) {
+            requireValue((typeof value === 'string' && value.trim()) || Number.isSafeInteger(value));
+            return String(value);
+        }
+
+        function tileValue(kind, value, fallback) {
+            const tiles = document.querySelectorAll(`[data-${kind}]`);
+            return Array.from(tiles).some(btn => btn.dataset[kind] === value) ? value : fallback;
+        }
+
+        function normalizeRows(rows, type) {
+            requireValue(Array.isArray(rows));
+            const ids = new Set();
+            return rows.map(row => {
+                requireValue(row && typeof row === 'object' && !Array.isArray(row));
+                const id = checkedId(row.id);
+                requireValue(!ids.has(id));
+                ids.add(id);
+                requireValue(row.note == null || typeof row.note === 'string');
+                requireValue(row.createdAt == null || ['string', 'number'].includes(typeof row.createdAt));
+                const item = { ...row, id, date: checkedDate(row.date), time: checkedTime(row.time), note: row.note ?? '' };
+                if (type === 'expense') {
+                    requireValue(typeof row.category === 'string' && row.category.trim());
+                    return { ...item, amount: checkedNumber(row.amount, 0.01) };
+                }
+                requireValue(typeof row.app === 'string' && row.app.trim());
+                const paymentType = row.paymentType || 'wallet';
+                requireValue(['wallet', 'cash', 'transfer'].includes(paymentType));
+                const tip = checkedNumber(row.tip ?? 0);
+                const fare = checkedNumber(row.fare ?? round2(checkedNumber(row.total) - tip));
+                const total = checkedNumber(fare + tip, 0.01);
+                requireValue(row.total == null || checkedNumber(row.total) === total);
+                const batchCount = Number(row.batchCount ?? 1);
+                requireValue(Number.isSafeInteger(batchCount) && batchCount > 0);
+                return { ...item, fare, tip, total, paymentType, batchCount };
+            });
+        }
+
+        // Old backups used a single {start, end} per date. Mileage is derived from the readings.
         function normalizeDateShifts(entry) {
-            if (!entry) return [];
-            if (Array.isArray(entry)) {
-                return entry.filter(s => s && Number.isFinite(Number(s.start)) && Number.isFinite(Number(s.end)) && Number(s.end) >= Number(s.start));
+            if (entry === undefined) return [];
+            return (Array.isArray(entry) ? entry : [entry]).map(s => {
+                requireValue(s && typeof s === 'object');
+                const start = checkedNumber(s.start);
+                const end = checkedNumber(s.end, start);
+                return {
+                    ...s, id: checkedId(s.id ?? 'S_LEGACY'), start, end,
+                    startTime: checkedTime(s.startTime, '--:--'), endTime: checkedTime(s.endTime, '--:--'),
+                    dist: round2(end - start)
+                };
+            });
+        }
+
+        function shiftKey(date, shift) {
+            return shift.id === 'S_LEGACY' ? `legacy:${date}:${shift.start}:${shift.end}` : shift.id;
+        }
+
+        function normalizeLogs(logs) {
+            requireValue(logs && typeof logs === 'object' && !Array.isArray(logs));
+            const result = {}, seen = new Set();
+            for (const [date, sessions] of Object.entries(logs)) {
+                checkedDate(date);
+                const list = normalizeDateShifts(sessions);
+                for (const s of list) {
+                    const key = shiftKey(date, s);
+                    requireValue(!seen.has(key));
+                    seen.add(key);
+                }
+                if (list.length) result[date] = list;
             }
-            if (typeof entry === 'object' && Number.isFinite(Number(entry.start)) && Number.isFinite(Number(entry.end)) && Number(entry.end) >= Number(entry.start)) {
-                return [{
-                    id: 'S_LEGACY',
-                    start: Number(entry.start),
-                    end: Number(entry.end),
-                    startTime: entry.startTime || '--:--',
-                    endTime: entry.endTime || '--:--',
-                    dist: round2(Number(entry.end) - Number(entry.start))
-                }];
-            }
-            return [];
+            return result;
+        }
+
+        function normalizeActiveShift(s) {
+            if (s == null) return null;
+            requireValue(typeof s === 'object' && !Array.isArray(s));
+            const startedAt = s.startedAt == null ? null : Number(s.startedAt);
+            requireValue(startedAt === null || (Number.isSafeInteger(startedAt) && startedAt > 0));
+            return { ...s, id: checkedId(s.id), date: checkedDate(s.date), startOdo: checkedNumber(s.startOdo),
+                startTime: checkedTime(s.startTime, '--:--'), startedAt };
+        }
+
+        function isClosed(shift, logs) {
+            return !!shift && Object.values(logs).some(list => list.some(s => s.id === shift.id));
         }
 
         function getLastClosedOdometer() {
             const dates = Object.keys(shiftLogs).sort().reverse();
             for (const d of dates) {
-                const list = normalizeDateShifts(shiftLogs[d]);
+                const list = shiftLogs[d];
                 if (list.length > 0) {
                     return list[list.length - 1].end;
                 }
@@ -1594,6 +1800,7 @@
         }
 
         function startShift() {
+            refreshFormClock();
             if (activeShift) {
                 showToast('🔒 คุณเริ่มกะไว้แล้ว กรุณาปิดกะเดิมก่อนเริ่มกะใหม่', 'fa-lock text-amber-400');
                 return;
@@ -1606,14 +1813,14 @@
             }
 
             const targetDate = getActiveOdometerDate();
-            activeShift = {
-                id: 'S_' + Date.now(),
+            const nextShift = {
+                id: newRecordId('S'),
                 date: targetDate,
                 startTime: getRealtimeTimeString(),
                 startOdo: round2(startOdo),
                 startedAt: Date.now()
             };
-            saveStorage('rider_active_shift', activeShift);
+            if (!commitData({ activeShift: nextShift })) return;
             document.getElementById('odoStartInput').value = '';
             document.getElementById('odoEndInput').value = '';
 
@@ -1641,6 +1848,7 @@
         }
 
         function endShift() {
+            refreshFormClock();
             if (!activeShift) {
                 showToast('⚠️ ยังไม่ได้เริ่มกะ กรุณาบันทึกเริ่มกะก่อน', 'fa-triangle-exclamation text-amber-400');
                 return;
@@ -1656,9 +1864,9 @@
                 return;
             }
 
-            const dist = round2(endOdo - activeShift.startOdo);
+            const dist = round2(round2(endOdo) - activeShift.startOdo);
             const dateKey = activeShift.date || getRealtimeDateString();
-            const existingList = normalizeDateShifts(shiftLogs[dateKey]);
+            const existingList = [...(shiftLogs[dateKey] || [])];
             existingList.push({
                 id: activeShift.id,
                 start: activeShift.startOdo,
@@ -1667,14 +1875,11 @@
                 endTime: getRealtimeTimeString(),
                 dist
             });
-            shiftLogs[dateKey] = existingList;
-            saveStorage('rider_shift_logs', shiftLogs);
-
-            accumulatedKm = round2(accumulatedKm + dist);
-            saveStorage('rider_oil_km', accumulatedKm.toString());
-
-            activeShift = null;
-            removeStorage('rider_active_shift');
+            if (!commitData({
+                shiftLogs: { ...shiftLogs, [dateKey]: existingList },
+                accumulatedKm: round2(accumulatedKm + dist),
+                activeShift: null
+            })) return;
             document.getElementById('odoEndInput').value = '';
             const deltaEl = document.getElementById('shiftPreviewDelta');
             if (deltaEl) deltaEl.classList.add('hidden');
@@ -1695,8 +1900,7 @@
             document.getElementById('cancelShiftModal').classList.add('hidden');
         }
         function executeCancelActiveShift() {
-            activeShift = null;
-            removeStorage('rider_active_shift');
+            if (!commitData({ activeShift: null })) return;
             document.getElementById('odoEndInput').value = '';
             closeCancelShiftModal();
             showToast('ยกเลิกกะที่ค้างอยู่แล้ว สามารถเริ่มกะใหม่ได้', 'fa-rotate-left text-sky-400');
@@ -1715,8 +1919,8 @@
             const sessionsEl = document.getElementById('shiftSessionsList');
             const cardBox = document.getElementById('shiftCardBox');
 
-            const dayShifts = normalizeDateShifts(shiftLogs[targetDate]);
-            const dayTotalKm = round2(dayShifts.reduce((sum, s) => sum + (Number(s.dist) || round2(s.end - s.start)), 0));
+            const dayShifts = shiftLogs[targetDate] || [];
+            const dayTotalKm = round2(dayShifts.reduce((sum, s) => sum + s.dist, 0));
             if (distBadge) {
                 distBadge.innerText = `${dayTotalKm.toFixed(1)} กม.`;
                 distBadge.className = dayTotalKm > 0
@@ -1787,16 +1991,16 @@
             let total = 0;
             Object.keys(shiftLogs).forEach(dateKey => {
                 if ((!startDate || dateKey >= startDate) && (!endDate || dateKey <= endDate)) {
-                    const list = normalizeDateShifts(shiftLogs[dateKey]);
+                    const list = shiftLogs[dateKey];
                     list.forEach(s => {
-                        total += (Number(s.dist) || round2(Number(s.end) - Number(s.start)));
+                        total += s.dist;
                     });
                 }
             });
             return round2(total);
         }
 
-        // Fixed: Accurate Hourly Rate grouped by date (works properly for single-day AND multi-day ranges)
+        // Estimate gross hourly income from first-to-last trips, minimum one hour per working day.
         function calculateHourlyRate(filteredTrips, totalIncome) {
             if (filteredTrips.length === 0) return 0;
             const byDate = {};
@@ -1832,7 +2036,7 @@
             const totalDistance = getOdometerDistanceInRange(startDate, endDate);
             const totalExpense = filteredExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
             const fuelExpense = filteredExpenses.filter(e => e.category === 'น้ำมัน').reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-            const netProfit = totalIncome - totalExpense;
+            const netProfit = round2(totalIncome - totalExpense);
             const avgPerTrip = totalTrips > 0 ? (totalIncome / totalTrips) : 0;
             const avgPerKm = totalDistance > 0 ? (totalIncome / totalDistance) : 0;
             const hourlyRate = calculateHourlyRate(filteredTrips, totalIncome);
@@ -1845,7 +2049,7 @@
             // Update DOM stats
             const netPrefix = netProfit < 0 ? '-฿' : '฿';
             document.getElementById('statNetProfit').innerText = `${netPrefix}${Math.abs(netProfit).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
-            document.getElementById('statHourlyRate').innerText = `⚡ ฿${Math.round(hourlyRate).toLocaleString()} / ชม.`;
+            document.getElementById('statHourlyRate').innerText = `รับ ≈ ฿${Math.round(hourlyRate).toLocaleString()} / ชม.`;
             document.getElementById('statAvgPerTrip').innerText = `฿${avgPerTrip.toFixed(0)} / รอบ`;
             document.getElementById('statAvgPerKm').innerText = `฿${avgPerKm.toFixed(1)} / กม.`;
 
@@ -1861,14 +2065,16 @@
 
             // Fixed: Goal scales accurately when viewing multi-day ranges
             const rangeDays = getDaysCountInRange(startDate, endDate);
-            const effectiveGoal = dailyGoal * rangeDays;
+            const effectiveGoal = round2(dailyGoal * rangeDays);
             document.getElementById('goalLabelPrefix').innerText = rangeDays > 1 ? `เป้าหมาย (${rangeDays} วัน)` : 'เป้าหมายรายวัน';
             document.getElementById('goalTargetText').innerText = `฿${effectiveGoal.toLocaleString()}`;
-            const goalPct = effectiveGoal > 0 ? Math.max(0, Math.min(100, Math.round((netProfit / effectiveGoal) * 100))) : 0;
+            const remaining = Math.max(0, round2(effectiveGoal - netProfit));
+            const goalPct = remaining === 0 ? 100 : Math.max(0, Math.min(99, Math.round(netProfit * 100 / effectiveGoal)));
+            const amountLeft = remaining.toLocaleString('th-TH', { minimumFractionDigits: Number.isInteger(remaining) ? 0 : 2 });
             document.getElementById('goalProgressBar').style.width = `${goalPct}%`;
-            document.getElementById('goalStatusText').innerText = netProfit >= effectiveGoal
-                ? `🦆 ก้าบ! ทะลุเป้าแล้ว (${goalPct}%)`
-                : `อีก ฿${Math.max(0, Math.round(effectiveGoal - netProfit)).toLocaleString()} ถึงเป้า (${goalPct}%)`;
+            document.getElementById('goalStatusText').innerText = remaining === 0
+                ? '🦆 ก้าบ! ถึงเป้าแล้ว (100%)'
+                : `อีก ฿${amountLeft} ถึงเป้า (${goalPct}%)`;
 
             // Oil Maintenance Traffic Light
             const avgFuelPerKm = totalDistance > 0 ? (fuelExpense / totalDistance) : 0;
@@ -1932,7 +2138,7 @@
                 const safeTime = escapeHtml(item.time);
                 const safeDate = escapeHtml(item.date);
                 const safeNote = escapeHtml(item.note);
-                const safeId = escapeHtml(item.id);
+
                 const timeBadge = item.time ? `<span class="text-[10px] bg-zinc-800 text-zinc-300 px-1.5 py-0.5 rounded font-mono">${safeTime}</span>` : '';
 
                 if (item.type === 'trip') {
@@ -1963,8 +2169,8 @@
                                 <span class="text-sm font-bold text-emerald-400 block font-mono">+฿${(Number(item.total) || 0).toLocaleString()}</span>
                                 <span class="text-[10px] text-zinc-500 font-mono">${safeDate}</span>
                             </div>
-                            <button type="button" onclick="openEditModal('trip', '${safeId}')" class="text-zinc-400 hover:text-sky-400 p-1.5 bg-zinc-800/80 rounded-lg" title="แก้ไข"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
-                            <button type="button" onclick="deleteItem('trip', '${safeId}')" class="text-zinc-400 hover:text-rose-400 p-1.5 bg-zinc-800/80 rounded-lg" title="ลบ"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            <button type="button" data-action="edit" class="text-zinc-400 hover:text-sky-400 p-1.5 bg-zinc-800/80 rounded-lg" title="แก้ไข"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                            <button type="button" data-action="delete" class="text-zinc-400 hover:text-rose-400 p-1.5 bg-zinc-800/80 rounded-lg" title="ลบ"><i class="fa-solid fa-trash-can text-xs"></i></button>
                         </div>
                     `;
                 } else {
@@ -1981,20 +2187,35 @@
                                 <span class="text-sm font-bold text-rose-400 block font-mono">-฿${(Number(item.amount) || 0).toLocaleString()}</span>
                                 <span class="text-[10px] text-zinc-500 font-mono">${safeDate}</span>
                             </div>
-                            <button type="button" onclick="openEditModal('expense', '${safeId}')" class="text-zinc-400 hover:text-sky-400 p-1.5 bg-zinc-800/80 rounded-lg" title="แก้ไข"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
-                            <button type="button" onclick="deleteItem('expense', '${safeId}')" class="text-zinc-400 hover:text-rose-400 p-1.5 bg-zinc-800/80 rounded-lg" title="ลบ"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            <button type="button" data-action="edit" class="text-zinc-400 hover:text-sky-400 p-1.5 bg-zinc-800/80 rounded-lg" title="แก้ไข"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                            <button type="button" data-action="delete" class="text-zinc-400 hover:text-rose-400 p-1.5 bg-zinc-800/80 rounded-lg" title="ลบ"><i class="fa-solid fa-trash-can text-xs"></i></button>
                         </div>
                     `;
                 }
+                card.querySelector('[data-action="edit"]').addEventListener('click', () => openEditModal(item.type, item.id));
+                card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteItem(item.type, item.id));
                 container.appendChild(card);
             });
         }
 
+        function selectExistingOption(id, value) {
+            const field = document.getElementById(id);
+            field.querySelectorAll('option[data-imported]').forEach(option => option.remove());
+            if (!Array.from(field.options).some(option => option.value === String(value))) {
+                const option = new Option(String(value), String(value));
+                option.dataset.imported = 'true';
+                field.add(option);
+            }
+            field.value = value;
+        }
         function openEditModal(type, id) {
             document.getElementById('editRecordId').value = id;
             document.getElementById('editRecordType').value = type;
+            document.getElementById('editTime').step = 'any';
             const tripFields = document.getElementById('editTripFields');
             const expFields = document.getElementById('editExpenseFields');
+            tripFields.querySelectorAll('input, select').forEach(el => { el.disabled = type !== 'trip'; });
+            expFields.querySelectorAll('input, select').forEach(el => { el.disabled = type !== 'expense'; });
 
             if (type === 'trip') {
                 const item = trips.find(t => t.id === id);
@@ -2004,8 +2225,8 @@
                 expFields.classList.add('hidden');
                 document.getElementById('editDate').value = item.date;
                 document.getElementById('editTime').value = item.time || '00:00';
-                document.getElementById('editTripApp').value = item.app;
-                document.getElementById('editTripBatch').value = item.batchCount || 1;
+                selectExistingOption('editTripApp', item.app);
+                selectExistingOption('editTripBatch', item.batchCount || 1);
                 document.getElementById('editTripFare').value = item.fare;
                 document.getElementById('editTripTip').value = item.tip || 0;
                 document.getElementById('editTripPayment').value = item.paymentType || 'wallet';
@@ -2018,7 +2239,7 @@
                 expFields.classList.remove('hidden');
                 document.getElementById('editDate').value = item.date;
                 document.getElementById('editTime').value = item.time || '00:00';
-                document.getElementById('editExpCategory').value = item.category;
+                selectExistingOption('editExpCategory', item.category);
                 document.getElementById('editExpAmount').value = item.amount;
                 document.getElementById('editNote').value = item.note || '';
             }
@@ -2037,40 +2258,38 @@
 
             if (type === 'trip') {
                 const idx = trips.findIndex(t => t.id === id);
-                if (idx !== -1) {
-                    const fare = Math.max(0, round2(parseFloat(document.getElementById('editTripFare').value) || 0));
-                    const tip = Math.max(0, round2(parseFloat(document.getElementById('editTripTip').value) || 0));
-                    if (fare <= 0 && tip <= 0) {
-                        showToast('⚠️ ค่ารอบหรือทิปต้องมากกว่า 0 บาท', 'fa-triangle-exclamation text-amber-400');
-                        return;
-                    }
-
-                    trips[idx] = {
-                        ...trips[idx], date, time,
-                        app: document.getElementById('editTripApp').value,
-                        batchCount: parseInt(document.getElementById('editTripBatch').value, 10) || 1,
-                        fare, tip, total: round2(fare + tip),
-                        paymentType: document.getElementById('editTripPayment').value,
-                        note
-                    };
-                    saveStorage('rider_trips', trips);
+                if (idx === -1) return;
+                const fare = Math.max(0, round2(parseFloat(document.getElementById('editTripFare').value) || 0));
+                const tip = Math.max(0, round2(parseFloat(document.getElementById('editTripTip').value) || 0));
+                if (fare <= 0 && tip <= 0) {
+                    showToast('⚠️ ค่ารอบหรือทิปต้องมากกว่า 0 บาท', 'fa-triangle-exclamation text-amber-400');
+                    return;
                 }
+
+                const updated = {
+                    ...trips[idx], date, time,
+                    app: document.getElementById('editTripApp').value,
+                    batchCount: parseInt(document.getElementById('editTripBatch').value, 10) || 1,
+                    fare, tip, total: round2(fare + tip),
+                    paymentType: document.getElementById('editTripPayment').value,
+                    note
+                };
+                if (!commitData({ trips: trips.map((item, i) => i === idx ? updated : item) })) return;
             } else {
                 const idx = expenses.findIndex(e => e.id === id);
-                if (idx !== -1) {
-                    const amount = Math.max(0, round2(parseFloat(document.getElementById('editExpAmount').value) || 0));
-                    if (amount <= 0) {
-                        showToast('⚠️ จำนวนเงินค่าใช้จ่ายต้องมากกว่า 0 บาท', 'fa-triangle-exclamation text-amber-400');
-                        return;
-                    }
-                    expenses[idx] = {
-                        ...expenses[idx], date, time,
-                        category: document.getElementById('editExpCategory').value,
-                        amount,
-                        note
-                    };
-                    saveStorage('rider_expenses', expenses);
+                if (idx === -1) return;
+                const amount = Math.max(0, round2(parseFloat(document.getElementById('editExpAmount').value) || 0));
+                if (amount <= 0) {
+                    showToast('⚠️ จำนวนเงินค่าใช้จ่ายต้องมากกว่า 0 บาท', 'fa-triangle-exclamation text-amber-400');
+                    return;
                 }
+                const updated = {
+                    ...expenses[idx], date, time,
+                    category: document.getElementById('editExpCategory').value,
+                    amount,
+                    note
+                };
+                if (!commitData({ expenses: expenses.map((item, i) => i === idx ? updated : item) })) return;
             }
             closeEditModal();
             showToast('อัปเดตข้อมูลเรียบร้อย!', 'fa-circle-check text-emerald-400');
@@ -2078,32 +2297,23 @@
         }
 
         function deleteItem(type, id) {
-            if (type === 'trip') {
-                const idx = trips.findIndex(t => t.id === id);
-                if (idx === -1) return;
-                lastDeletedItem = { type: 'trip', item: trips[idx], index: idx };
-                trips.splice(idx, 1);
-                saveStorage('rider_trips', trips);
-            } else {
-                const idx = expenses.findIndex(e => e.id === id);
-                if (idx === -1) return;
-                lastDeletedItem = { type: 'expense', item: expenses[idx], index: idx };
-                expenses.splice(idx, 1);
-                saveStorage('rider_expenses', expenses);
-            }
+            const key = type === 'trip' ? 'trips' : 'expenses';
+            const list = type === 'trip' ? trips : expenses;
+            const index = list.findIndex(item => item.id === id);
+            if (index === -1) return;
+            if (!commitData({ [key]: list.filter((_, i) => i !== index) })) return;
+            lastDeletedItem = { type, item: list[index], index };
             showToast('ลบรายการแล้ว', 'fa-trash-can text-rose-400', true);
             renderDashboard();
         }
 
         function undoLastDelete() {
             if (!lastDeletedItem) return;
-            if (lastDeletedItem.type === 'trip') {
-                trips.splice(lastDeletedItem.index, 0, lastDeletedItem.item);
-                saveStorage('rider_trips', trips);
-            } else {
-                expenses.splice(lastDeletedItem.index, 0, lastDeletedItem.item);
-                saveStorage('rider_expenses', expenses);
-            }
+            const { type, item, index } = lastDeletedItem;
+            const key = type === 'trip' ? 'trips' : 'expenses';
+            const restored = [...(type === 'trip' ? trips : expenses)];
+            restored.splice(index, 0, item);
+            if (!commitData({ [key]: restored })) return;
             lastDeletedItem = null;
             showToast('กู้คืนรายการที่ลบเรียบร้อย!', 'fa-rotate-left text-emerald-400', false);
             renderDashboard();
@@ -2125,6 +2335,12 @@
             hourlyIncome.forEach((inc, h) => { if (inc > maxIncome) { maxIncome = inc; peakHour = h; } });
             document.getElementById('bestHourBadge').innerText = peakHour >= 0 ? `พีค: ${String(peakHour).padStart(2, '0')}:00 น.` : '--:00 น.';
 
+            const available = typeof Chart === 'function';
+            document.getElementById('chartWarning').classList.toggle('hidden', available);
+            document.querySelectorAll('#tab-stats canvas').forEach(canvas => {
+                canvas.closest('.glass-card').classList.toggle('hidden', !available);
+            });
+            if (!available) return;
             const ctxHourly = document.getElementById('hourlyChart').getContext('2d');
             if (hourlyChartInstance) hourlyChartInstance.destroy();
             hourlyChartInstance = new Chart(ctxHourly, {
@@ -2147,7 +2363,7 @@
                 }
             });
 
-            const appTotals = {};
+            const appTotals = Object.create(null);
             filteredTrips.forEach(t => { appTotals[t.app] = (appTotals[t.app] || 0) + (Number(t.total) || 0); });
             const ctxApp = document.getElementById('appChart').getContext('2d');
             if (appChartInstance) appChartInstance.destroy();
@@ -2180,7 +2396,7 @@
                 }
             });
 
-            const expTotals = {};
+            const expTotals = Object.create(null);
             filteredExpenses.forEach(e => { expTotals[e.category] = (expTotals[e.category] || 0) + (Number(e.amount) || 0); });
             const ctxExp = document.getElementById('expenseChart').getContext('2d');
             if (expenseChartInstance) expenseChartInstance.destroy();
@@ -2252,7 +2468,13 @@
                 toast.classList.add('opacity-0');
                 toast.classList.add('pointer-events-none');
                 undoBtn.classList.add('hidden');
-            }, showUndo ? 5000 : 2500);
+            }, showUndo ? 5000 : 4000);
+        }
+
+        function canExportData() {
+            if (!unreadableKeys.size) return true;
+            showToast('ข้อมูลไม่ครบ กรุณาดาวน์โหลดข้อมูลดิบจากแถบคำเตือนด้านบน', 'fa-circle-exclamation text-rose-400');
+            return false;
         }
 
         function buildBackupPayload() {
@@ -2277,23 +2499,30 @@
             tempText.style.position = 'fixed';
             tempText.style.opacity = '0';
             document.body.appendChild(tempText);
-            tempText.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempText);
+            try {
+                tempText.select();
+                return document.execCommand('copy');
+            } catch {
+                return false;
+            } finally {
+                tempText.remove();
+            }
         }
 
         async function copyTransferCode() {
+            if (!canExportData()) return false;
             const payload = buildBackupPayload();
+            let copied = false;
             try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
+                if (navigator.clipboard?.writeText) {
                     await navigator.clipboard.writeText(payload);
-                } else {
-                    copyTextFallback(payload);
+                    copied = true;
                 }
+            } catch { /* Fall back to the legacy clipboard API below. */ }
+            if (copied || copyTextFallback(payload)) {
                 showToast('✅ คัดลอกรหัสย้ายเครื่องแล้ว! ส่งไปวางในเครื่องใหม่ได้เลย', 'fa-copy text-amber-400');
-            } catch (e) {
-                copyTextFallback(payload);
-                showToast('✅ คัดลอกรหัสย้ายเครื่องแล้ว! ส่งไปวางในเครื่องใหม่ได้เลย', 'fa-copy text-amber-400');
+            } else {
+                showToast('คัดลอกไม่ได้ กรุณาดึงข้อมูลออกเป็นไฟล์แทน', 'fa-circle-exclamation text-rose-400');
             }
         }
 
@@ -2310,11 +2539,11 @@
                 showToast('⚠️ กรุณาวางรหัสย้ายเครื่องก่อน', 'fa-triangle-exclamation text-amber-400');
                 return;
             }
-            closePasteTransferModal();
-            openImportPreviewFromText(raw);
+            if (openImportPreviewFromText(raw)) closePasteTransferModal();
         }
 
         async function backupJSON() {
+            if (!canExportData()) return false;
             const fileName = `KAAB_Rider_Backup_${getRealtimeDateString()}.json`;
             const payload = buildBackupPayload();
 
@@ -2346,8 +2575,11 @@
                 showToast('ดึงไฟล์ Backup JSON ออกสำเร็จ! นำไปอัปโหลดในเครื่องใหม่ได้เลย', 'fa-circle-check text-emerald-400');
             } catch (err) {
                 if (err.name !== 'AbortError') {
-                    copyTextFallback(payload);
-                    showToast('คัดลอกรหัส Backup ลงคลิปบอร์ดแล้ว (วางในเครื่องใหม่ได้เลย)', 'fa-copy text-amber-400');
+                    if (copyTextFallback(payload)) {
+                        showToast('คัดลอกรหัส Backup ลงคลิปบอร์ดแล้ว (วางในเครื่องใหม่ได้เลย)', 'fa-copy text-amber-400');
+                    } else {
+                        showToast('สำรองข้อมูลไม่ได้ กรุณาตรวจสิทธิ์ดาวน์โหลดและคลิปบอร์ด', 'fa-circle-exclamation text-rose-400');
+                    }
                 }
             }
         }
@@ -2358,28 +2590,40 @@
             input.click();
         }
 
+        function normalizeBackup(raw) {
+            requireValue(raw && (!raw.app || raw.app === 'KAAB_RIDER_PRO'));
+            const logs = normalizeLogs(raw.shiftLogs ?? {});
+            const active = normalizeActiveShift(raw.activeShift);
+            requireValue(!isClosed(active, logs));
+            return {
+                trips: normalizeRows(raw.trips, 'trip'), expenses: normalizeRows(raw.expenses, 'expense'),
+                shiftLogs: logs, activeShift: active,
+                oilKm: raw.oilKm == null ? null : checkedNumber(raw.oilKm),
+                dailyGoal: checkedNumber(raw.dailyGoal ?? 1000, 0.01),
+                lastUsedApp: tileValue('app', raw.lastUsedApp, 'Grab'),
+                lastUsedPay: tileValue('pay', raw.lastUsedPay, 'wallet'),
+                exportDate: raw.exportDate
+            };
+        }
+
         function openImportPreviewFromText(rawText) {
+            closeImportPreviewModal();
             try {
                 const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
-                const data = JSON.parse(cleaned);
-                if (!data || !Array.isArray(data.trips) || !Array.isArray(data.expenses)) {
-                    showToast('โครงสร้างไฟล์ Backup ไม่ถูกต้อง', 'fa-circle-exclamation text-rose-400');
-                    return;
-                }
-                pendingImportData = data;
-                let shiftCount = 0;
-                if (data.shiftLogs && typeof data.shiftLogs === 'object') {
-                    Object.values(data.shiftLogs).forEach(entry => {
-                        shiftCount += normalizeDateShifts(entry).length;
-                    });
-                }
+                const data = normalizeBackup(JSON.parse(cleaned));
+                const shiftCount = Object.values(data.shiftLogs).reduce((sum, list) => sum + list.length, 0);
                 document.getElementById('importPreviewSummary').innerText =
                     `${data.trips.length} งานวิ่ง • ${data.expenses.length} รายจ่าย • ${shiftCount} กะวิ่ง`;
                 const dtText = data.exportDate ? `สำรองเมื่อ: ${new Date(data.exportDate).toLocaleString('th-TH')}` : 'พร้อมนำเข้าข้อมูลเข้าเครื่องนี้';
                 document.getElementById('importPreviewDate').innerText = dtText;
+                document.getElementById('mergeOilPreview').innerText =
+                    `ระยะน้ำมันเครื่องหลังรวม ${mergeBackup(data).accumulatedKm.toLocaleString('th-TH')} กม.`;
+                pendingImportData = data;
                 document.getElementById('importPreviewModal').classList.remove('hidden');
+                return true;
             } catch (err) {
                 showToast('ไฟล์หรือรหัสไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'fa-circle-exclamation text-rose-400');
+                return false;
             }
         }
 
@@ -2388,67 +2632,57 @@
             document.getElementById('importPreviewModal').classList.add('hidden');
         }
 
-        function executeImportData(mode) {
-            if (!pendingImportData) return;
-            const data = pendingImportData;
+        function mergeRows(local, incoming) {
+            const ids = new Set(local.map(row => row.id));
+            return [...local, ...incoming.filter(row => !ids.has(row.id))];
+        }
 
-            if (mode === 'merge') {
-                // Lossless Merge: combine by ID so nothing on the current device is lost and nothing duplicates
-                const tripMap = new Map();
-                trips.forEach(t => tripMap.set(t.id, t));
-                data.trips.forEach(t => { if (t && t.id) tripMap.set(t.id, t); });
-                trips = Array.from(tripMap.values());
-
-                const expMap = new Map();
-                expenses.forEach(e => expMap.set(e.id, e));
-                data.expenses.forEach(e => { if (e && e.id) expMap.set(e.id, e); });
-                expenses = Array.from(expMap.values());
-
-                let addedShiftKm = 0;
-                if (data.shiftLogs && typeof data.shiftLogs === 'object') {
-                    Object.keys(data.shiftLogs).forEach(dateKey => {
-                        const existingList = normalizeDateShifts(shiftLogs[dateKey]);
-                        const incomingList = normalizeDateShifts(data.shiftLogs[dateKey]);
-                        const seenKeys = new Set(existingList.map(s => `${s.id}_${s.start}_${s.end}`));
-                        incomingList.forEach(s => {
-                            const k = `${s.id}_${s.start}_${s.end}`;
-                            if (!seenKeys.has(k)) {
-                                existingList.push(s);
-                                seenKeys.add(k);
-                                addedShiftKm += (Number(s.dist) || round2(s.end - s.start));
-                            }
-                        });
-                        if (existingList.length > 0) shiftLogs[dateKey] = existingList;
-                    });
-                }
-                if (!activeShift && data.activeShift) {
-                    activeShift = data.activeShift;
-                }
-                const importedOil = Math.max(0, parseFloat(data.oilKm) || 0);
-                accumulatedKm = round2(Math.max(accumulatedKm + addedShiftKm, importedOil));
-                if (data.dailyGoal > 0) dailyGoal = Math.max(1, parseFloat(data.dailyGoal));
-            } else {
-                // Full Replace: exact mirror of the old device
-                trips = data.trips;
-                expenses = data.expenses;
-                shiftLogs = (data.shiftLogs && typeof data.shiftLogs === 'object') ? data.shiftLogs : {};
-                activeShift = data.activeShift || null;
-                accumulatedKm = Math.max(0, parseFloat(data.oilKm) || 0);
-                dailyGoal = Math.max(1, parseFloat(data.dailyGoal) || 1000);
+        function mergeBackup(data) {
+            const logs = { ...shiftLogs };
+            const seen = new Set();
+            for (const [date, list] of Object.entries(logs)) {
+                for (const s of list) seen.add(shiftKey(date, s));
             }
+            const hasLocalMileage = seen.size > 0 || accumulatedKm > 0;
+            let addedKm = 0;
+            for (const [date, list] of Object.entries(data.shiftLogs)) {
+                const additions = list.filter(s => !seen.has(shiftKey(date, s)));
+                if (!additions.length) continue;
+                logs[date] = [...(logs[date] || []), ...additions];
+                for (const s of additions) addedKm += s.dist;
+            }
+            const active = [activeShift, data.activeShift].find(s => s && !isClosed(s, logs)) || null;
+            const hasLocalData = trips.length || expenses.length || hasLocalMileage || activeShift;
+            return {
+                trips: mergeRows(trips, data.trips),
+                expenses: mergeRows(expenses, data.expenses),
+                shiftLogs: logs, activeShift: active,
+                accumulatedKm: hasLocalMileage ? round2(accumulatedKm + addedKm) : (data.oilKm ?? round2(addedKm)),
+                dailyGoal: hasLocalData ? dailyGoal : data.dailyGoal,
+                lastUsedApp: hasLocalData ? lastUsedApp : data.lastUsedApp,
+                lastUsedPay: hasLocalData ? lastUsedPay : data.lastUsedPay
+            };
+        }
 
-            if (data.lastUsedApp) { lastUsedApp = data.lastUsedApp; saveStorage('rider_last_app', lastUsedApp); selectAppTile(lastUsedApp); }
-            if (data.lastUsedPay) { lastUsedPay = data.lastUsedPay; saveStorage('rider_last_pay', lastUsedPay); selectPaymentTile(lastUsedPay); }
-
+        function resetAfterReplacement() {
             lastDeletedItem = null;
-            saveStorage('rider_trips', trips);
-            saveStorage('rider_expenses', expenses);
-            saveStorage('rider_shift_logs', shiftLogs);
-            if (activeShift) saveStorage('rider_active_shift', activeShift);
-            else removeStorage('rider_active_shift');
-            saveStorage('rider_oil_km', accumulatedKm.toString());
-            saveStorage('rider_daily_goal', dailyGoal.toString());
+            document.getElementById('odoStartInput').value = '';
+            document.getElementById('odoEndInput').value = '';
+            document.getElementById('shiftPreviewDelta').classList.add('hidden');
+        }
 
+        function executeImportData(mode) {
+            if (!pendingImportData || !['merge', 'replace'].includes(mode)) return;
+            const data = pendingImportData;
+            const next = mode === 'merge' ? mergeBackup(data) : {
+                trips: data.trips, expenses: data.expenses, shiftLogs: data.shiftLogs,
+                activeShift: data.activeShift, accumulatedKm: data.oilKm ?? 0,
+                dailyGoal: data.dailyGoal, lastUsedApp: data.lastUsedApp, lastUsedPay: data.lastUsedPay
+            };
+            if (!commitData(next, mode === 'replace')) return;
+            resetAfterReplacement();
+            selectAppTile(lastUsedApp, false);
+            selectPaymentTile(lastUsedPay, false);
             closeImportPreviewModal();
             const modeLabel = mode === 'merge' ? 'รวมข้อมูลสำเร็จ' : 'แทนที่ข้อมูลสำเร็จ';
             showToast(`✅ ${modeLabel}! (${trips.length} งาน, ${expenses.length} รายจ่าย)`, 'fa-circle-check text-emerald-400');
@@ -2473,11 +2707,13 @@
         }
 
         function csvEscape(val) {
-            const s = String(val ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""');
+            let s = String(val ?? '').replace(/[\r\n]+/g, ' ').replace(/"/g, '""');
+            if (typeof val === 'string' && s !== '-' && /^\s*[=+@-]/.test(s)) s = "'" + s;
             return `"${s}"`;
         }
 
         function exportCSV() {
+            if (!canExportData()) return false;
             if (trips.length === 0 && expenses.length === 0) {
                 showToast('ไม่มีข้อมูลสำหรับส่งออก', 'fa-circle-exclamation text-amber-400');
                 return;
@@ -2508,22 +2744,20 @@
                 URL.revokeObjectURL(url);
             }, 1500);
             showToast('ดาวน์โหลด CSV เรียบร้อย!', 'fa-circle-check text-emerald-400');
+            return true;
         }
 
         function exportGoogleSheets() {
-            exportCSV();
-            setTimeout(() => window.open('https://sheets.new', '_blank'), 800);
+            if (!exportCSV()) return;
+            window.open('https://sheets.new', '_blank', 'noopener');
+            showToast('ใน Google Sheets ให้เลือก ไฟล์ → นำเข้า แล้วอัปโหลด CSV ที่ดาวน์โหลดไว้', 'fa-file-csv text-emerald-400');
         }
 
         function confirmClearData() { document.getElementById('confirmModal').classList.remove('hidden'); }
         function closeModal() { document.getElementById('confirmModal').classList.add('hidden'); }
         function executeClearData() {
-            removeStorage('rider_trips');
-            removeStorage('rider_expenses');
-            removeStorage('rider_shift_logs');
-            removeStorage('rider_active_shift');
-            removeStorage('rider_oil_km');
-            trips = []; expenses = []; shiftLogs = {}; activeShift = null; accumulatedKm = 0; lastDeletedItem = null;
+            if (!commitData({ trips: [], expenses: [], shiftLogs: {}, activeShift: null, accumulatedKm: 0 }, true)) return;
+            resetAfterReplacement();
             closeModal();
             showToast('ล้างข้อมูลทั้งหมดแล้ว', 'fa-trash-can text-rose-400');
             renderDashboard();
